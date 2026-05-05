@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Added (CLI)
+- **Burn Guard.** New `codeburn guard` command warns when AI coding spend
+  reaches configurable per-session or per-local-hour USD thresholds. Supports
+  period/date range/provider/project filters, `--json` for scripts, and
+  `--fail-on-alert` for cron/CI guardrail workflows.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per
