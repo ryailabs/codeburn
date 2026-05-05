@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added (CLI)
+- **Git cost attribution.** New `codeburn git-cost` command attributes AI
+  coding spend to commits in the current git repository. It matches sessions
+  by recorded project path, uses a configurable post-session attribution
+  window and git committer timestamps, splits session cost across multiple
+  matching commits, and reports unattributed spend. Includes `--json` for
+  scripts.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per
