@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added (CLI)
+- **VSCodium session discovery.** CodeBurn now scans VSCodium storage roots for GitHub Copilot workspace transcripts and Cline-family Roo/Kilo task history. Roo/Kilo also pick up VS Code Insiders globalStorage roots. Closes #230.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per

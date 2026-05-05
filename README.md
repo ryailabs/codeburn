@@ -97,15 +97,15 @@ Arrow keys switch between Today, 7 Days, 30 Days, Month, and 6 Months (use `--fr
 | Cursor | `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` | Yes |
 | cursor-agent | `~/.cursor/projects/` | Yes |
 | Gemini CLI | `~/.gemini/tmp/<project>/chats/` | Yes |
-| GitHub Copilot | `~/.copilot/session-state/` + VS Code `workspaceStorage/` | Yes |
+| GitHub Copilot | `~/.copilot/session-state/` + VS Code/VSCodium `workspaceStorage/` | Yes |
 | Kiro | `~/Library/Application Support/Kiro/User/globalStorage/kiro.kiroagent/` | Yes |
 | OpenCode | `~/.local/share/opencode/` (SQLite) | Yes |
 | OpenClaw | `~/.openclaw/agents/` (+ legacy `.clawdbot`, `.moltbot`, `.moldbot`) | Yes |
 | Pi | `~/.pi/agent/sessions/` | Yes |
 | OMP (Oh My Pi) | `~/.omp/agent/sessions/` | Yes |
 | Droid | `~/.factory/projects/` | Yes |
-| Roo Code | VS Code `globalStorage/rooveterinaryinc.roo-cline/tasks/` | Yes |
-| KiloCode | VS Code `globalStorage/kilocode.kilo-code/tasks/` | Yes |
+| Roo Code | VS Code/VSCodium `globalStorage/rooveterinaryinc.roo-cline/tasks/` | Yes |
+| KiloCode | VS Code/VSCodium `globalStorage/kilocode.kilo-code/tasks/` | Yes |
 | Qwen | `~/.qwen/projects/<project>/chats/` | Yes |
 | Goose | `~/.local/share/goose/sessions/sessions.db` (SQLite) | Yes |
 | Antigravity | `~/.gemini/antigravity/conversations/` | Yes |
@@ -124,7 +124,7 @@ The `--provider` flag filters any command to a single provider: `codeburn report
 
 **Kiro** stores conversations as `.chat` JSON files. Token counts are estimated from content length. The underlying model is not exposed, so sessions are labeled `kiro-auto` and costed at Sonnet rates.
 
-**GitHub Copilot** reads from both `~/.copilot/session-state/` (legacy CLI) and VS Code's `workspaceStorage/*/GitHub.copilot-chat/transcripts/`. The VS Code format has no explicit token counts; tokens are estimated from content length and the model is inferred from tool call ID prefixes.
+**GitHub Copilot** reads from both `~/.copilot/session-state/` (legacy CLI) and VS Code/VSCodium `workspaceStorage/*/GitHub.copilot-chat/transcripts/`. The VS Code transcript format has no explicit token counts; tokens are estimated from content length and the model is inferred from tool call ID prefixes.
 
 **OpenClaw** reads JSONL agent logs from `~/.openclaw/agents/` and also checks legacy paths (`.clawdbot`, `.moltbot`, `.moldbot`).
 
@@ -364,7 +364,7 @@ These are starting points, not verdicts. A 60% cache hit on a single experimenta
 
 **OpenClaw** stores agent sessions as JSONL at `~/.openclaw/agents/*.jsonl`. Also checks legacy paths `.clawdbot`, `.moltbot`, `.moldbot`. Token usage comes from assistant message `usage` blocks; model from `modelId` or `message.model` fields.
 
-**Roo Code / KiloCode** are Cline-family VS Code extensions. CodeBurn reads `ui_messages.json` from each task directory in VS Code's `globalStorage`, filtering `type: "say"` entries with `say: "api_req_started"` to extract token counts.
+**Roo Code / KiloCode** are Cline-family VS Code extensions. CodeBurn reads `ui_messages.json` from each task directory in VS Code/VSCodium `globalStorage`, filtering `type: "say"` entries with `say: "api_req_started"` to extract token counts.
 
 CodeBurn deduplicates messages (by API message ID for Claude, by cumulative token cross-check for Codex, by conversation/timestamp for Cursor, by session ID for Gemini, by session+message ID for OpenCode, by responseId for Pi/OMP), filters by date range per entry, and classifies each turn.
 

@@ -1,5 +1,5 @@
 import { readdir, readFile, stat } from 'fs/promises'
-import { basename, join } from 'path'
+import { basename, join, posix, win32 } from 'path'
 import { homedir } from 'os'
 
 import { calculateCost } from '../models.js'
@@ -12,38 +12,63 @@ type UiMessage = {
   ts?: number
 }
 
-export function getVSCodeGlobalStoragePath(extensionId: string): string {
-  if (process.platform === 'darwin') {
-    return join(homedir(), 'Library', 'Application Support', 'Code', 'User', 'globalStorage', extensionId)
+export function getVSCodeGlobalStoragePaths(extensionId: string, homeDir = homedir(), platform = process.platform): string[] {
+  const pathJoin = platform === 'win32' ? win32.join : posix.join
+
+  if (platform === 'darwin') {
+    return [
+      pathJoin(homeDir, 'Library', 'Application Support', 'Code', 'User', 'globalStorage', extensionId),
+      pathJoin(homeDir, 'Library', 'Application Support', 'Code - Insiders', 'User', 'globalStorage', extensionId),
+      pathJoin(homeDir, 'Library', 'Application Support', 'VSCodium', 'User', 'globalStorage', extensionId),
+    ]
   }
-  if (process.platform === 'win32') {
-    return join(homedir(), 'AppData', 'Roaming', 'Code', 'User', 'globalStorage', extensionId)
+
+  if (platform === 'win32') {
+    return [
+      pathJoin(homeDir, 'AppData', 'Roaming', 'Code', 'User', 'globalStorage', extensionId),
+      pathJoin(homeDir, 'AppData', 'Roaming', 'Code - Insiders', 'User', 'globalStorage', extensionId),
+      pathJoin(homeDir, 'AppData', 'Roaming', 'VSCodium', 'User', 'globalStorage', extensionId),
+    ]
   }
-  return join(homedir(), '.config', 'Code', 'User', 'globalStorage', extensionId)
+
+  return [
+    pathJoin(homeDir, '.config', 'Code', 'User', 'globalStorage', extensionId),
+    pathJoin(homeDir, '.config', 'Code - Insiders', 'User', 'globalStorage', extensionId),
+    pathJoin(homeDir, '.config', 'VSCodium', 'User', 'globalStorage', extensionId),
+  ]
 }
 
-export async function discoverClineTasks(extensionId: string, providerName: string, displayName: string, overrideDir?: string): Promise<SessionSource[]> {
-  const baseDir = overrideDir ?? getVSCodeGlobalStoragePath(extensionId)
-  const tasksDir = join(baseDir, 'tasks')
+export async function discoverClineTasks(extensionId: string, providerName: string, displayName: string, overrideDir?: string | string[]): Promise<SessionSource[]> {
+  const baseDirs = overrideDir
+    ? (Array.isArray(overrideDir) ? overrideDir : [overrideDir])
+    : getVSCodeGlobalStoragePaths(extensionId)
   const sources: SessionSource[] = []
+  // Custom override lists can accidentally include the same root more than once.
+  const seenPaths = new Set<string>()
 
-  let taskDirs: string[]
-  try {
-    taskDirs = await readdir(tasksDir)
-  } catch {
-    return sources
-  }
+  for (const baseDir of baseDirs) {
+    const tasksDir = join(baseDir, 'tasks')
 
-  for (const taskId of taskDirs) {
-    const taskDir = join(tasksDir, taskId)
-    const dirStat = await stat(taskDir).catch(() => null)
-    if (!dirStat?.isDirectory()) continue
+    let taskDirs: string[]
+    try {
+      taskDirs = await readdir(tasksDir)
+    } catch {
+      continue
+    }
 
-    const uiPath = join(taskDir, 'ui_messages.json')
-    const uiStat = await stat(uiPath).catch(() => null)
-    if (!uiStat?.isFile()) continue
+    for (const taskId of taskDirs) {
+      const taskDir = join(tasksDir, taskId)
+      if (seenPaths.has(taskDir)) continue
+      const dirStat = await stat(taskDir).catch(() => null)
+      if (!dirStat?.isDirectory()) continue
 
-    sources.push({ path: taskDir, project: displayName, provider: providerName })
+      const uiPath = join(taskDir, 'ui_messages.json')
+      const uiStat = await stat(uiPath).catch(() => null)
+      if (!uiStat?.isFile()) continue
+
+      sources.push({ path: taskDir, project: displayName, provider: providerName })
+      seenPaths.add(taskDir)
+    }
   }
 
   return sources
