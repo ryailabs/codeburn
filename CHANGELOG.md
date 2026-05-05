@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added (CLI)
+- **Redacted share bundles.** New `codeburn share` command writes a local JSON support bundle with project/session/turn structure while pseudonymizing project labels and redacting common emails, local paths, credentials, bearer tokens, and API keys. Supports period, date range, provider, project, exclude, and output-path filters.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per
