@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Added (CLI)
+- **Session replay.** New `codeburn replay <session-id>` command renders a
+  local turn-by-turn timeline for a recorded session, including per-turn cost,
+  category, models, tools, MCP tools, skills, shell commands, retries, edit
+  flags, and token counts. Supports period/date/provider/project filters,
+  `--json`, and `--no-prompts` for metadata-only output.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per
