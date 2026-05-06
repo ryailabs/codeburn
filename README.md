@@ -78,6 +78,7 @@ codeburn status                 # compact one-liner (today + month)
 codeburn status --format json
 codeburn export                 # CSV with today, 7 days, 30 days
 codeburn export -f json         # JSON export
+codeburn accounts              # account spend, budgets, subscriptions
 codeburn optimize               # find waste, get copy-paste fixes
 codeburn optimize -p week       # scope the scan to last 7 days
 codeburn compare                # side-by-side model comparison
@@ -114,7 +115,7 @@ Paths shown are for macOS. Linux and Windows equivalents are detected automatica
 
 CodeBurn auto-detects which AI coding tools you use. If multiple providers have session data on disk, press `p` in the dashboard to toggle between them.
 
-The `--provider` flag filters any command to a single provider: `codeburn report --provider claude`, `codeburn today --provider codex`, `codeburn export --provider cursor`. Works on all commands: `report`, `today`, `month`, `status`, `export`, `optimize`, `compare`, `yield`.
+The `--provider` flag filters any command to a single provider: `codeburn report --provider claude`, `codeburn today --provider codex`, `codeburn export --provider cursor`. Works on all usage commands: `report`, `today`, `month`, `status`, `export`, `accounts`, `optimize`, `compare`, `yield`.
 
 ### Provider Notes
 
@@ -252,6 +253,22 @@ codeburn plan reset                                           # remove plan conf
 
 Subscription tracking for Claude Pro, Claude Max, and Cursor Pro. The dashboard shows a progress bar of API-equivalent cost against your plan price. Supports custom plans. Presets use publicly stated plan prices (as of April 2026); they do not model exact token allowances, because vendors do not publish precise consumer-plan limits.
 
+### Accounts
+
+```bash
+codeburn accounts                                           # account rollup for this month
+codeburn accounts work                                      # shorthand for --account work
+codeburn accounts --account work                            # only one account
+codeburn accounts --format json                             # machine-readable account report
+codeburn accounts set work --plan "Claude Max" --monthly-usd 100 --budget-usd 300
+codeburn accounts set personal --plan "Claude Pro" --monthly-usd 20 --budget-usd 50
+codeburn accounts reset personal
+```
+
+Account Control Center groups usage by detected Claude account labels (`work`, `personal`, `desktop`, etc.) and shows cost, sessions, projects, calls, top models, top projects, and configured subscription efficiency. Configured accounts are stored in `~/.config/codeburn/config.json`; subscription and budget values are stored and displayed as USD.
+
+For power users with multiple subscriptions, `accounts` compares API-equivalent spend against each account's monthly subscription cost and optional budget. The watchlist flags duplicate projects across accounts, likely wrong-account usage from path/account mismatches, underused subscriptions, and over-budget accounts. Use `--account` on `report`, `today`, `month`, `status`, `export`, `accounts`, `optimize`, and `compare` to scope any workflow to a specific account label or account path. Filters use substring matching; wrong-account warnings use stricter account-label tokens to avoid noisy alerts.
+
 ### Currency
 
 ```bash
@@ -280,13 +297,14 @@ Aliases are stored in `~/.config/codeburn/config.json` and applied at runtime be
 
 ```bash
 codeburn report --project myapp                  # show only projects matching "myapp"
+codeburn report --account work                   # show only work account usage
 codeburn report --exclude myapp                  # show everything except "myapp"
 codeburn report --exclude myapp --exclude tests  # exclude multiple projects
 codeburn month --project api --project web       # include multiple projects
 codeburn export --project inventory              # export only "inventory" project data
 ```
 
-Filter by provider, project name, Claude account label, or exact date range. Matching is case-insensitive substring based. For multi-account Claude data, `--project work` matches the account label and `--project work:/users/alice/app` matches that account plus path substring. The `--project` and `--exclude` flags work on all commands and can be combined with `--provider`.
+Filter by provider, project name, Claude account label, or exact date range. Matching is case-insensitive substring based. For multi-account Claude data, `--account work` scopes to the work account, and `--project work:/users/alice/app` matches that account plus path substring. The `--project`, `--exclude`, and `--account` flags work on usage commands and can be combined with `--provider`.
 
 ```bash
 codeburn report --from 2026-04-01 --to 2026-04-10   # explicit window
@@ -307,14 +325,14 @@ codeburn month --format json              # this month as JSON
 codeburn report -p 30days --format json   # 30-day window
 ```
 
-The JSON includes all dashboard panels: overview (cost, calls, sessions, cache hit %), daily breakdown, projects (with `avgCostPerSession` and Claude account labels when present), models with token counts, activities with one-shot rates, core tools, MCP servers, and shell commands. Pipe to `jq` for filtering:
+The JSON includes all dashboard panels: overview (cost, calls, sessions, cache hit %), daily breakdown, projects (with `avgCostPerSession` and Claude account labels when present), account rollups and account risks, models with token counts, activities with one-shot rates, core tools, MCP servers, and shell commands. Pipe to `jq` for filtering:
 
 ```bash
 codeburn report --format json | jq '.projects'
 codeburn today --format json | jq '.overview.cost'
 ```
 
-For lighter output, use `status --format json` (today and month totals only) or file exports (`export -f json`). CSV exports always include an `Account` column in `projects.csv` and `sessions.csv`; it is empty when a row is not from a labelled Claude account.
+For lighter output, use `status --format json` (today and month totals only) or file exports (`export -f json`). CSV exports include `accounts.csv` with account totals and configured plan/budget metadata, and always include an `Account` column in `projects.csv` and `sessions.csv`; it is empty when a row is not from a labelled Claude account.
 
 ## Menu Bar
 

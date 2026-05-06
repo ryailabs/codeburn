@@ -7,6 +7,11 @@
   to an OS path-delimited list of Claude data directories to track usage
   across multiple accounts or profiles. When set, it takes precedence over
   `CLAUDE_CONFIG_DIR`. Closes #208.
+- **Account Control Center.** New `codeburn accounts` command groups usage by
+  account label, adds `--account` filters across usage workflows, exports
+  `accounts.csv`, and lets power users configure per-account subscription cost
+  and monthly budgets to spot underused subscriptions, over-budget accounts,
+  duplicate projects, and likely wrong-account usage.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per
