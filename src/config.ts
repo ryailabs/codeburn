@@ -13,12 +13,21 @@ export type Plan = {
   setAt: string
 }
 
+export type AccountConfig = {
+  plan?: string
+  monthlyUsd?: number
+  budgetUsd?: number
+  resetDay?: number
+  setAt?: string
+}
+
 export type CodeburnConfig = {
   currency?: {
     code: string
     symbol?: string
   }
   plan?: Plan
+  accounts?: Record<string, AccountConfig>
   modelAliases?: Record<string, string>
 }
 

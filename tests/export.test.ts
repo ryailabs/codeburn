@@ -152,6 +152,47 @@ describe('exportCsv', () => {
     expect(projects).toContain("'\rcmd")
   })
 
+  it('includes Claude account labels in project and session CSVs', async () => {
+    const project = makeProject('/Users/alice/app')
+    project.account = 'work'
+    project.sessions[0]!.account = 'work'
+
+    const folder = await exportCsv([{ label: '30 Days', projects: [project] }], join(tmpDir, 'accounts.csv'))
+    const [projects, sessions] = await Promise.all([
+      readFile(join(folder, 'projects.csv'), 'utf-8'),
+      readFile(join(folder, 'sessions.csv'), 'utf-8'),
+    ])
+
+    expect(projects).toContain('Project,Account,')
+    expect(projects).toContain('/Users/alice/app,work,')
+    expect(sessions).toContain('Project,Account,Session ID,')
+    expect(sessions).toContain('/Users/alice/app,work,sess-001,')
+  })
+
+  it('exports account rollups', async () => {
+    const project = makeProject('/Users/alice/app')
+    project.account = 'work'
+    project.accountPath = '/Users/alice/.claude-work'
+    project.sessions[0]!.account = 'work'
+
+    const folder = await exportCsv([{ label: '30 Days', projects: [project] }], join(tmpDir, 'account-rollups.csv'), {
+      work: { plan: 'Claude Max', monthlyUsd: 100, budgetUsd: 50 },
+    })
+    const accounts = await readFile(join(folder, 'accounts.csv'), 'utf-8')
+
+    expect(accounts).toContain('Account,Account Path,Plan,Monthly USD,Budget USD,')
+    expect(accounts).toContain('work,/Users/alice/.claude-work,Claude Max,100,50,')
+    expect(accounts).toContain('/Users/alice/app')
+  })
+
+  it('keeps the Account CSV column empty when no account label is present', async () => {
+    const folder = await exportCsv([{ label: '30 Days', projects: [makeProject('/Users/alice/app')] }], join(tmpDir, 'empty-account.csv'))
+    const projects = await readFile(join(folder, 'projects.csv'), 'utf-8')
+
+    expect(projects).toContain('Project,Account,')
+    expect(projects).toContain('/Users/alice/app,,')
+  })
+
   it('includes per-model efficiency metrics', async () => {
     const periods: PeriodExport[] = [
       {
