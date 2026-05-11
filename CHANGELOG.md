@@ -40,6 +40,15 @@
   period-level `activities[]` rollup so a consumer can sum across days and
   reconcile. Closes #279.
 
+### Added (macOS menubar)
+- **Cost/Tokens headline toggle.** The popover now has a Cost/Tokens switch
+  next to the insight tabs. Tokens mode flips the hero headline, Activity
+  row values and bars, and the always-visible status-item number to token
+  totals while keeping the existing currency selector scoped to money.
+  The menubar JSON payload now carries cache read/write token totals on
+  `current` and per-activity token totals so historical periods can render
+  the same metric without re-parsing raw sessions. Closes #305.
+
 ### Fixed (CLI)
 - **Cursor sessions break down by project, not one row called "cursor".**
   Cursor's chat history sat under a single dashboard row labeled `cursor`
