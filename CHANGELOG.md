@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added (macOS menubar)
+- **Configurable menubar status period.** Settings now lets the status item
+  show Today, Week, Month, or 6 Months instead of always pinning the text to
+  today's spend. The choice persists in `CodeBurnMenubarPeriod` (`today`,
+  `week`, `month`, `sixMonths`) and non-today values carry a short suffix
+  such as `$42 / mo` so the menu bar remains unambiguous. Closes #291.
+
 ## 0.9.8 - 2026-05-10
 
 ### Added (CLI)
