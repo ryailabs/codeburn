@@ -93,6 +93,11 @@
 ## 0.9.7 - 2026-05-07
 
 ### Added (CLI)
+- **Counterfactual model pricing.** `codeburn compare --reprice <model>` now
+  recalculates the selected period as if every recorded call used the target
+  model's pricing. The output includes actual vs what-if spend, savings or
+  added cost, and the largest session/project/source-model impacts, with
+  `--json` for scripts.
 - **MCP tool coverage detector.** New `optimize` finding flags MCP servers
   whose tool inventory is largely unused. Inventory is observed from the
   Claude `deferred_tools_delta` JSONL attachments (exact tool names per
